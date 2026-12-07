@@ -25,7 +25,7 @@ hugo --minify --destination "$out"
 ## 内容与渲染
 
 - `hugo.yaml` 连接中文站点配置、菜单和 PaperMod 主题。`themes/PaperMod` 是锁定版本的 Git 子模块；要覆盖模板，在站点 `layouts/` 下使用与主题相同的相对路径，而不是直接修改子模块。
-- `archetypes/posts.md` 为 `content/posts/` 下的新文章生成 YAML 元数据，默认 `draft: true`；其他内容默认使用 `archetypes/default.md`。首页文章列表和归档由 `params.mainSections: [posts]` 选取，分类与标签则来自文章的 `categories`、`tags`。栏目标题来自各自的 `_index.md`，导航文字来自 `menu.main`，两处各自生效。
+- `archetypes/posts.md` 为 `content/posts/` 下的新文章生成 YAML 元数据，默认 `draft: true`；其他内容默认使用 `archetypes/default.md`。首页文章列表和归档由顶层 `mainSections: [posts]` 选取，分类与标签则来自文章的 `categories`、`tags`。栏目标题来自各自的 `_index.md`，导航文字来自 `menus.main`，两处各自生效。
 - `content/archives.md` 和 `content/search.md` 通过 `layout` 选用主题模板。搜索范围不限于 `posts`：主题的 `layouts/index.json` 根据首页的 JSON 输出生成索引，排除归档、搜索页及 `searchHidden: true` 的页面；搜索页在浏览器中用 Fuse.js 按 `params.fuseOpts` 检索。
 
 ## Git 提交规范

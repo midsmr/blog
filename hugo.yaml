@@ -1,82 +1,749 @@
-baseURL: https://sweetyou.cn
-locale: zh-cn
-title: Jackey's Blog
-theme: PaperMod
-defaultContentLanguage: zh-cn
-hasCJKLanguage: true
-timeZone: Asia/Shanghai
-enableRobotsTXT: true
+# Jackey's Blog · Hugo 0.171.1 · PaperMod 1181196
+# 生效项写明本站取值与默认值。以 # 注释的配置供查阅，需覆盖默认值时再启用。
+# 查找顺序：站点与语言 → 内容与菜单 → 页面输出 → PaperMod → 渲染 → 写作与构建 → 缓存、模块与服务。
+# 在仓库根目录运行 `hugo config --printZero --format json` 查看合并后的 Hugo 配置。
+# params 的回退值取自锁定的主题模板和搜索脚本。升级主题时需单独核对。
 
-languages:
-  zh-cn:
-    label: 简体中文
-    locale: zh-CN
-    weight: 1
+# 站点与语言
+baseURL: https://sweetyou.cn     # 正式站点根地址，用于生成绝对链接。默认 https://example.org/。
+title: Jackey's Blog             # 站点名称，用于标题栏、首页、订阅和页脚。默认空字符串。
+theme: PaperMod                  # 加载的主题，默认无。
+defaultContentLanguage: zh-cn    # 无语言后缀的内容归属哪种语言。默认 en。
+hasCJKLanguage: true             # 按中日韩文本规则统计字数、生成摘要。默认 false。
+timeZone: Asia/Shanghai          # 解析未携带时区的日期。默认空字符串（UTC）。
+languages:                       # 以语言标识为键。默认仅包含 defaultContentLanguage。
+  zh-cn:                         # 本站语言。键与 defaultContentLanguage 对应。
+    label: 简体中文              # 语言选择器中的名称。默认空字符串。
+    locale: zh-CN                # 日期、数字本地化及语言元数据。默认继承全站 locale，再回退到语言标识。
+    # title: ''                  # 覆盖此语言的站点标题。默认沿用全站 title。
+    # direction: ''              # 文字方向（ltr / rtl）。默认空，PaperMod 回退到 ltr。
+    # disabled: false            # 停用此语言。默认 false。
+    # weight: 0                  # 多语言排序权重。默认 0，单语言时无需指定。
+# locale: ''                     # 全站区域设置，默认空。本站在语言块内指定一次即可。
+# copyright: ''                  # 站点版权声明，可供 RSS 等模板读取。默认空。
+# defaultContentLanguageInSubdir: false  # 默认语言也使用语言子目录。默认 false。
+# disableLanguages: []           # 排除指定语言。默认无。
 
-pagination:
-  pagerSize: 10
-
-outputs:
-  home: [HTML, RSS, JSON]
-
-taxonomies:
-  category: categories
-  tag: tags
-
-params:
-  description: Enjoy life
-  author: jackey
-  defaultTheme: auto
-  disableThemeToggle: false
-  hideFooter: true # 页脚由 extend_footer.html 渲染
-  mainSections: [posts]
-  ShowReadingTime: true
-  ShowWordCount: true
-  ShowBreadCrumbs: true
-  ShowPostNavLinks: true
-  ShowCodeCopyButtons: true
-  ShowRssButtonInSectionTermList: true
-  showToc: true
-  TocOpen: false
-  comments: false
-  homeInfoParams:
-    Title: Welcome
-    Content: Teching && Logging
-  assets:
-    disableHLJS: true
-  fuseOpts:
-    isCaseSensitive: false
-    shouldSort: true
-    threshold: 0.4
-    minMatchCharLength: 1
-    limit: 20
-    keys: [title, summary, content]
-
-menu:
-  main:
-    - {identifier: posts, name: 文章, pageRef: /posts, weight: 10}
+# 内容组织与导航
+mainSections: [posts]            # 首页、归档和文章导航取哪些栏目。默认由 Hugo 按内容推断。
+# taxonomies:                    # 分类法的单数与复数映射。默认启用下面两组。
+#   category: categories         # categories 文章字段生成分类索引。默认 categories。
+#   tag: tags                    # tags 文章字段生成标签索引。默认 tags。
+# pagination:                    # 列表分页。默认值如下。
+#   pagerSize: 10                # 每页条数。默认 10。
+#   path: page                   # 分页路径片段，如 /page/2/。默认 page。
+#   disableAliases: false        # 跳过第一页分页别名。默认 false。
+# page:                          # .Next / .Prev 的排序方向。默认值如下。
+#   nextPrevSortOrder: desc      # 跨栏目翻页的顺序。默认 desc。
+#   nextPrevInSectionSortOrder: desc  # 同一栏目翻页的顺序。默认 desc。
+# sectionPagesMenu: ''           # 自动把所有栏目加入指定菜单。默认空。
+menus:                           # 命名菜单。默认空映射。
+  main:                          # PaperMod 顶部导航读取 main。默认没有条目。
+    # 六个条目共用下列字段。identifier 为稳定标识，默认空（KeyName 回退到 name），主题用它识别搜索页。
+    # name 是显示文字，默认取所关联页面的 LinkTitle。pageRef 是站内内容路径，默认空。weight 是排序权重，默认 0，关联页面时取该页权重。
+    # 其他可选字段均默认空：parent 指向父项，url 指定链接，title 提供提示（关联页面时取页面标题），pre / post 在名称前后插入 HTML，params 存放自定义字段。
+    - {identifier: posts,      name: 文章, pageRef: /posts,      weight: 10}
     - {identifier: categories, name: 分类, pageRef: /categories, weight: 20}
-    - {identifier: tags, name: 标签, pageRef: /tags, weight: 30}
-    - {identifier: archives, name: 归档, pageRef: /archives, weight: 40}
-    - {identifier: search, name: 搜索, pageRef: /search, weight: 50}
-    - {identifier: about, name: 关于, pageRef: /about, weight: 60}
+    - {identifier: tags,       name: 标签, pageRef: /tags,       weight: 30}
+    - {identifier: archives,   name: 归档, pageRef: /archives,   weight: 40}
+    - {identifier: search,     name: 搜索, pageRef: /search,     weight: 50}
+    - {identifier: about,      name: 关于, pageRef: /about,      weight: 60}
 
-markup:
-  goldmark:
-    renderer:
-      unsafe: false
-  highlight:
-    codeFences: true
-    guessSyntax: false
-    noClasses: false
-    lineNos: false
-    lineNumbersInTable: true
-    tabWidth: 4
-  tableOfContents:
-    startLevel: 2
-    endLevel: 4
-    ordered: false
+# 页面输出与抓取
+outputs:                         # 为各类页面选用输出格式。默认值按页面种类区分。
+  home: [HTML, RSS, JSON]        # 首页默认 [HTML, RSS]，本站增加 JSON 供 /search/ 加载 /index.json。
+  # page: [HTML]                 # 独立内容页。默认 [HTML]。
+  # section: [HTML, RSS]         # 栏目列表。默认 [HTML, RSS]。
+  # taxonomy: [HTML, RSS]        # 分类法索引。默认 [HTML, RSS]。
+  # term: [HTML, RSS]            # 单个分类或标签。默认 [HTML, RSS]。
+  # RSS: [RSS]                   # RSS 页面种类。默认 [RSS]。
+enableRobotsTXT: true            # 生成 /robots.txt。默认 false。
+# defaultOutputFormat: html      # 默认页面输出格式。默认 html。
+# sitemap:                       # 站点地图设置。默认值如下。
+#   filename: sitemap.xml        # 地图文件名。默认 sitemap.xml。
+#   changeFreq: ''               # 页面更新频率提示，默认省略该元素。
+#   priority: -1                 # 页面相对优先级，默认 -1，省略该元素。
+#   disable: false               # 默认是否从站点地图排除页面。默认 false。
 
+# PaperMod 主题
+params: # 传给模板的站点参数。Hugo 默认空映射，各字段的主题回退值见下文。
+  # 站点信息
+  description: Enjoy life # 站点简介，用于页面元数据和首页结构化数据，缺省为空
+  author: jackey # 默认作者，页面可单独指定，可用字符串或姓名列表，主题缺省无署名
+  # RSS 也读取 author 映射，使用时替换上面的 author。页面署名会显示整个映射。
+  # author:
+  #   name: "" # RSS 作者姓名，缺省为空
+  #   email: "" # RSS 作者邮箱，缺省不输出作者邮箱及编辑者字段
+  # keywords: [] # 首页关键词，缺省不输出该标签
+  # images: [images/social-card.png] # 首张作为 RSS 频道图片及社交预览、文章结构化数据的兜底，缺省无站点图片
+  # title: "" # 社交卡片标题的末级后备，优先使用页面或顶层站点标题，缺省无额外后备
+
+  # 首页与列表
+  homeInfoParams: # 首页列表第一页的简介区，缺省不显示
+    Title: Welcome # 首页简介标题，支持 Markdown，缺省为空
+    Content: 'Teching && Logging' # 首页简介正文，支持 Markdown，缺省为空
+    # AlignSocialIconsTo: center # 社交图标对齐方式，缺省不指定对齐（随页面方向）
+  # profileMode: # 个人资料首页，启用后取代传统首页列表及简介
+  #   enabled: false # 缺省关闭
+  #   title: "" # 资料标题，支持 Markdown，缺省用站点标题
+  #   subtitle: "" # 资料副标题，支持 Markdown，缺省为空
+  #   imageUrl: images/profile.png # 头像路径或 URL，缺省不显示头像
+  #   imageTitle: "" # 头像提示文字，缺省为空，替代文本回退为 profile image
+  #   imageWidth: 150 # 头像宽度（px），缺省 150。缩放本地资源时请同时指定宽和高
+  #   imageHeight: 150 # 头像高度（px），缺省 150
+  #   buttons: # 资料页按钮，缺省无
+  #     - name: 文章 # 按钮名称，无后备值
+  #       url: /posts/ # 按钮链接，无后备值
+  # socialIcons: # 首页简介及个人资料首页的社交链接，缺省无
+  #   - name: github # SVG 图标名，未知名称用通用链接图标，空名称无图标
+  #     url: https://github.com/your-name # 链接地址，无后备值
+  #     title: GitHub # 链接提示文字，缺省从 name 生成
+  # disableSpecial1stPost: false # 取消首页首篇突出样式，缺省关闭。配置简介时首篇已使用常规样式
+  # ShowAllPagesInArchive: false # 归档纳入所有常规页面，缺省只纳入主栏目
+  # ShowPageNums: false # 在列表翻页链接显示目标页码和总页数，缺省关闭
+  ShowRssButtonInSectionTermList: true # 栏目、分类或标签词条及归档显示可用的 RSS 按钮，缺省关闭
+  # ShowFullTextinRSS: false # RSS 条目附加全文，缺省只输出描述或摘要
+
+  # 外观与导航
+  # defaultTheme: auto # 缺省跟随系统，也可用 light 或 dark。允许切换时优先用访客保存的偏好
+  # disableThemeToggle: false # 隐藏主题切换，缺省显示切换按钮
+  # disableLangToggle: false # 隐藏语言切换，缺省在有首页译文时显示
+  # displayFullLangName: false # 语言切换和译文链接优先显示语言 label，缺省显示语言代码
+  # languageAltTitle: "" # 语言切换链接的提示文字，可在 languages.<语言>.params 分别设置，缺省依次用 label、语言代码
+  # disableScrollToTop: false # 禁用返回顶部按钮，缺省滚动超过一屏后显示
+  # label:
+  #   text: "" # 页眉站点名称，缺省用站点标题
+  #   icon: images/logo.png # 页眉图标路径，缺省无，设置后优先于 iconSVG
+  #   iconHeight: 30 # 图片图标高度（px），缺省 30
+  #   iconSVG: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>' # 内联 SVG 图标，缺省无
+  hideFooter: true # 隐藏主题内置页脚，缺省显示。本站页脚由 extend_footer.html 渲染
+  # footer: # 控制主题内置页脚
+  #   hideCopyright: false # 缺省显示顶层 copyright，未配置则用当前年及站点标题
+  #   text: "" # 追加 Markdown 文本，缺省为空
+
+  # 文章、目录与代码
+  ShowReadingTime: true # 显示预计阅读时间，缺省关闭
+  ShowWordCount: true # 显示字数，缺省关闭
+  ShowBreadCrumbs: true # 显示面包屑导航，缺省关闭
+  ShowPostNavLinks: true # 显示上一篇和下一篇链接，缺省关闭
+  ShowCodeCopyButtons: true # 常规单页为代码块添加复制按钮，缺省关闭
+  ShowToc: true # 单页正文含标题时显示目录，缺省关闭
+  # TocOpen: false # 目录初始展开，缺省折叠
+  # UseHugoToc: false # 改用 Hugo 目录并遵循 markup.tableOfContents，缺省由 PaperMod 扫描正文标题
+  # disableAnchoredHeadings: false # 禁用正文标题旁的锚点链接，缺省添加
+  # hideAuthor: false # 隐藏文章元信息中的署名，缺省显示可用作者
+  # hideMeta: false # 隐藏单页、列表卡片和搜索页的元信息区，缺省显示
+  # hideSummary: false # 隐藏列表卡片摘要，缺省显示
+  # DateFormat: ':date_long' # 元信息中的日期格式，缺省为本地化长日期
+  # comments: false # 调用评论模板，缺省关闭，启用时需自行接入评论系统
+  # ShowShareButtons: false # 显示单页末尾的分享按钮，缺省关闭
+  # ShareButtons: [x, linkedin, reddit, facebook, whatsapp, telegram, ycombinator] # 缺省或空列表使用全部内置平台，twitter 可作为 x 的别名
+  # CanonicalLinkText: 'Originally published at' # 正文元信息中的原载链接文字，站点值优先于页面值，两者都为空时用此英文
+  # editPost:
+  #   URL: https://example.com/repo/edit/main/content # 编辑链接地址，缺省不显示链接
+  #   Text: "" # 链接文字，缺省用主题的 edit_post 翻译
+  #   appendFilePath: false # 在 URL 后追加原文文件路径，缺省关闭
+  #   disabled: false # 禁用编辑链接，缺省允许配置了 URL 的页面显示链接
+  # cover:
+  #   hidden: false # 隐藏列表和正文中的封面，缺省显示已设置的封面
+  #   hiddenInList: false # 覆盖列表封面显隐，缺省继承 hidden
+  #   hiddenInSingle: false # 覆盖单页封面显隐，缺省继承 hidden
+  #   linkFullImages: false # 单页封面链接到原图，缺省关闭
+  #   responsiveImages: true # 生产模式为可处理的封面资源生成 srcset，缺省开启
+
+  # 静态资源。此版本使用 Chroma，已不读取旧参数 assets.disableHLJS。
+  # assets:
+  #   disableFingerprinting: false # 禁用 CSS 和搜索脚本的指纹与完整性属性，缺省启用指纹
+  #   favicon: favicon.ico # 通用站点图标及结构化数据图标，缺省使用此路径
+  #   favicon16x16: favicon-16x16.png # 16×16 图标，缺省使用此路径
+  #   favicon32x32: favicon-32x32.png # 32×32 图标，缺省使用此路径
+  #   apple_touch_icon: apple-touch-icon.png # Apple 主屏幕图标，缺省使用此路径
+  #   safari_pinned_tab: safari-pinned-tab.svg # Safari 固定标签页图标，缺省使用此路径
+  #   theme_color: '#2e2e33' # 浏览器主题色，缺省为此颜色
+  #   msapplication_TileColor: '#2e2e33' # Microsoft 磁贴背景色，缺省为此颜色
+
+  # 搜索（依赖首页 JSON 输出）
+  fuseOpts: # 浏览器端的模糊搜索选项。省略时使用主题内置配置。
+    keys: [title, summary, content] # 匹配字段，主题缺省还搜索 permalink
+    limit: 20 # 最多显示 20 条，缺省不限条数
+    # isCaseSensitive: false # 区分大小写，缺省关闭
+    # shouldSort: true # 按匹配得分排序，缺省开启
+    # threshold: 0.4 # 模糊匹配阈值，越低越严格，缺省 0.4
+    # minMatchCharLength: 1 # 匹配片段的最小字符数，缺省 1
+    # includeScore: false # Fuse 结果附带分数，缺省关闭，搜索界面不展示分数
+    # includeMatches: false # Fuse 结果附带匹配区间，缺省关闭，搜索界面不展示区间
+    # findAllMatches: false # 找到完全匹配后仍继续查找同一字段中的其他匹配，缺省关闭
+    # ignoreLocation: true # 忽略匹配在字段中的位置，缺省开启
+    # location: 0 # 启用位置匹配时的预期起始位置（从 0 计），缺省 0
+    # distance: 100 # 启用位置匹配时控制离预期位置越远的惩罚，缺省 100
+
+  # SEO、社交卡片与站点验证
+  # env: production # 强制启用主题的生产分支（索引指令、社交元数据和图片处理），缺省随 Hugo 构建环境
+  # schema:
+  #   publisherType: Organization # JSON-LD 发布者类型，缺省 Organization，个人可用 Person
+  #   sameAs: [] # 首页 JSON-LD 的身份链接，缺省使用 socialIcons 的 url 列表
+  # social:
+  #   twitter: your-handle # Twitter/X 卡片站点账号，主题会补 @，缺省不输出
+  #   facebook_app_id: "" # Facebook 应用 ID，缺省不输出，优先于 facebook_admin
+  #   facebook_admin: "" # Facebook 管理员 ID，应用 ID 为空时使用，缺省不输出
+  #   fediverse_creator: "@user@example.social" # Fediverse 作者账号，页面可覆盖，缺省不输出
+  # analytics: # 搜索引擎站点验证标签，各平台缺省均不输出
+  #   google:
+  #     SiteVerificationTag: "" # Google 验证值
+  #   yandex:
+  #     SiteVerificationTag: "" # Yandex 验证值
+  #   bing:
+  #     SiteVerificationTag: "" # Bing 验证值
+  #   naver:
+  #     SiteVerificationTag: "" # Naver 验证值
+
+# 内容转换、代码高亮和目录
+markup: # 内容渲染。注释中的取值为 Hugo 默认值。
+  # defaultMarkdownHandler: goldmark  # Markdown 文件默认使用的转换器
+
+  highlight: # Chroma 语法高亮。本站只覆盖输出样式的方式。
+    # style: monokai            # Chroma 内联配色方案
+    # codeFences: true          # 高亮 Markdown 围栏代码块
+    # wrapperClass: highlight   # 高亮结果最外层元素的 CSS 类
+    noClasses: false            # Hugo 默认 true（输出内联样式）。本站使用 PaperMod 的 Chroma CSS 类
+    # lineNos: false            # 显示行号。默认未设，效果为关闭；也可用 true、inline 或 table。
+    # lineNumbersInTable: true  # lineNos 为 true 时，将行号放在单独的表格列
+    # anchorLineNos: false      # 将行号变成可点击的链接
+    # lineAnchors: ''           # 行号锚点的 ID 前缀，留空时围栏代码块自动生成前缀
+    # lineNoStart: 1            # 起始行号
+    # hl_lines: ''              # 强调指定行，空格分隔，例如 '2 4-6'
+    # hl_inline: false          # 只输出高亮片段，省略代码容器
+    # tabWidth: 4               # 制表符占用的列数
+    # guessSyntax: false        # 代码未指定语言时尝试猜测
+
+  # tableOfContents: # Hugo 内置目录。PaperMod 启用 UseHugoToc 时才用它渲染文章目录。
+  #   startLevel: 2  # 收录的最小标题级别（含）
+  #   endLevel: 3    # 收录的最大标题级别（含），默认 3。原配置为 4，对本站当前目录无效。
+  #   ordered: false # 使用有序列表（ol）生成目录，默认使用 ul
+
+  # goldmark:
+  #   renderer:
+  #     hardWraps: false  # 将 Markdown 软换行输出为 <br>
+  #     xhtml: false      # 使用 XHTML 兼容的标签写法
+  #     unsafe: false     # 放行原始 HTML 和潜在不安全的链接协议
+  #   parser:
+  #     autoHeadingID: true           # 自动为标题生成锚点 ID，也允许自定义标题 ID
+  #     autoDefinitionTermID: false   # 为定义列表的术语生成 ID，需启用 definitionList
+  #     autoIDType: github            # 自动 ID 算法，可用 github、github-ascii 或 blackfriday
+  #     autoHeadingIDType: ''         # 旧版自动 ID 算法字段，已改名为 autoIDType
+  #     wrapStandAloneImageWithinParagraph: true  # 用段落包裹独占一段的图片
+  #     attribute:
+  #       title: true                 # 允许标题附加自定义属性
+  #       block: false                # 允许标题以外的块级元素附加自定义属性
+  #   extensions:
+  #     typographer:
+  #       disable: false                  # 禁用智能标点替换
+  #       leftSingleQuote: '&lsquo;'      # 左单引号
+  #       rightSingleQuote: '&rsquo;'     # 右单引号
+  #       leftDoubleQuote: '&ldquo;'      # 左双引号
+  #       rightDoubleQuote: '&rdquo;'     # 右双引号
+  #       enDash: '&ndash;'               # 短破折号
+  #       emDash: '&mdash;'               # 长破折号
+  #       ellipsis: '&hellip;'            # 省略号
+  #       leftAngleQuote: '&laquo;'       # 左尖引号
+  #       rightAngleQuote: '&raquo;'      # 右尖引号
+  #       apostrophe: '&rsquo;'           # 撇号
+  #     footnote:
+  #       enable: true                    # 解析脚注
+  #       enableAutoIDPrefix: false        # 为脚注 ID 自动加前缀，避免多段内容合并时冲突
+  #       backlinkHTML: '&#x21a9;&#xfe0e;' # 从脚注返回正文引用位置的链接内容
+  #     definitionList: true              # 解析术语与释义列表
+  #     table: true                       # 解析管道表格
+  #     strikethrough: true               # 解析删除线（~~文字~~）
+  #     linkify: true                     # 自动链接裸 URL 和邮箱地址
+  #     linkifyProtocol: https            # 为自动链接中缺少协议的 URL 补全协议
+  #     taskList: true                    # 解析带复选框的任务列表
+  #     extras:
+  #       delete: {enable: false}        # 启用额外的删除标记（del）
+  #       insert: {enable: false}        # 启用插入标记（ins）
+  #       mark: {enable: false}          # 启用文本标记（mark）
+  #       subscript: {enable: false}     # 启用下标（sub）
+  #       superscript: {enable: false}   # 启用上标（sup）
+  #     passthrough:
+  #       enable: false  # 让指定定界符中的内容跳过 Markdown 解析，常用于数学公式
+  #       delimiters:
+  #         inline: []   # 行内定界符对，每项为 [开始, 结束]
+  #         block: []    # 块级定界符对，每项为 [开始, 结束]
+  #     cjk:
+  #       enable: false                  # 启用中日韩文字的排版规则
+  #       eastAsianLineBreaks: false     # 忽略东亚宽字符之间的软换行
+  #       eastAsianLineBreaksStyle: simple  # 东亚换行规则，可用 simple 或 css3draft
+  #       escapedSpace: false            # 渲染时省略反斜杠转义的半角空格
+  #   duplicateResourceFiles: false  # 在共享同一主机的语言、版本或角色间重复发布 Markdown 页面包资源
+  #   renderHooks:
+  #     image:
+  #       useEmbedded: fallback  # 无自定义图片渲染钩子时使用内置模板
+  #       enableDefault: null    # 旧版内置图片钩子开关，未设置时沿用 useEmbedded
+  #     link:
+  #       useEmbedded: fallback  # 无自定义链接渲染钩子时使用内置模板
+  #       enableDefault: null    # 旧版内置链接钩子开关，未设置时沿用 useEmbedded
+
+  # asciidocExt:  # 外部 Asciidoctor 转换器
+  #   backend: html5              # 输出后端
+  #   extensions: []              # 要加载的 Asciidoctor 扩展名列表
+  #   attributes: {}              # 文档属性映射，按属性名传入布尔值或字符串等
+  #   noHeaderOrFooter: true      # 仅输出正文片段，省略 Asciidoctor 的文档外壳
+  #   safeMode: unsafe            # Asciidoctor 安全级别，可用 unsafe、safe、server 或 secure
+  #   sectionNumbers: false       # 为各节标题编号
+  #   verbose: false              # 输出详细诊断信息
+  #   trace: false                # 出错时输出调用栈
+  #   failureLevel: fatal         # 达到此日志级别时转换失败，Hugo 接受 fatal 或 warn
+  #   workingFolderCurrent: false # 以源文件目录作为 Asciidoctor 的基准目录并设置输出位置
+  #   preserveTOC: false          # 在 HTML 正文中保留 Asciidoctor 生成的目录
+  # rst:
+  #   syntaxHighlight: long  # Docutils 代码高亮的类名样式，可用 long、short 或 none
+
+# 图片处理和元数据
+# imaging:
+#   resampleFilter: box      # 图片缩放使用的重采样滤镜
+#   anchor: smart            # Fill 等裁切操作的定位，smart 为智能裁切
+#   bgColor: 'ffffff'        # 填充用的十六进制背景色（白色）
+#   firstFrameOnly: false    # 只解码和处理动画图片的第一帧
+#   quality: 0               # 旧版全局质量回退值，0 表示沿用各格式的默认质量
+#   compression: ''          # 旧版 WebP/AVIF 压缩回退值，留空按格式决定
+#   hint: ''                 # 旧版 WebP/AVIF 内容提示回退值，留空按格式决定
+#   exif:  # .Exif 使用的配置
+#     includeFields: ''     # 保留字段的正则表达式，留空不按此项筛选
+#     excludeFields: 'GPS|Exif|Exposure[M|P|B]|Contrast|Resolution|Sharp|JPEG|Metering|Sensing|Saturation|ColorSpace|Flash|WhiteBalance'  # 排除字段的正则，两项都未设时使用此值
+#     disableDate: false    # 停止提取拍摄日期
+#     disableLatLong: false # 停止提取 GPS 经纬度
+#   meta:  # .Meta 使用的配置
+#     fields:  # 字段筛选的 glob 列表，前缀 '! ' 表示排除
+#       - '! *{GPS,Exif,Exposure[MPB],Contrast,Resolution,Sharp,JPEG,Metering,Sensing,Saturation,ColorSpace,Flash,WhiteBalance}*'
+#     sources: [exif, iptc]  # 元数据来源，也可加入 xmp
+#   jpeg:
+#     quality: 75           # JPEG 编码质量（1–100）
+#   webp:
+#     quality: 75           # WebP 有损编码质量（1–100）
+#     compression: lossy    # WebP 压缩模式，可用 lossy 或 lossless
+#     hint: photo            # 内容类型提示，用于选择 WebP 编码预设
+#     useSharpYuv: false     # 使用更精确但更慢的 RGB 到 YUV 转换
+#     method: 2              # WebP 编码速度与质量的取舍（0 最快，6 最慢）
+#   avif:
+#     quality: 60           # AVIF 编码质量（1–100）
+#     compression: lossy    # AVIF 压缩模式，可用 lossy 或 lossless
+#     hint: photo            # 内容类型提示，用于选择色度子采样
+#     encoderSpeed: 10       # AVIF 编码速度（1 最慢，10 最快）
+
+# MIME 类型与文件扩展名的映射，键为完整 MIME 类型。
+# mediaTypes:
+#   application/json:
+#     delimiter: '.'  # 扩展名前的分隔符，所有内置类型均为 '.'
+#     suffixes: [json]  # 不含分隔符的扩展名列表，首项为默认输出扩展名
+#   # 其余内置类型的 suffixes 按下列顺序生效。application/octet-stream 默认无后缀。
+#   application/manifest+json: {suffixes: [webmanifest]}
+#   application/octet-stream: {}
+#   application/pdf: {suffixes: [pdf]}
+#   application/rss+xml: {suffixes: [xml, rss]}
+#   application/source-map: {suffixes: [map]}
+#   application/toml: {suffixes: [toml]}
+#   application/wasm: {suffixes: [wasm]}
+#   application/xml: {suffixes: [xml]}
+#   application/yaml: {suffixes: [yaml, yml]}
+#   font/otf: {suffixes: [otf]}
+#   font/ttf: {suffixes: [ttf]}
+#   font/woff: {suffixes: [woff]}
+#   font/woff2: {suffixes: [woff2]}
+#   image/avif: {suffixes: [avif]}
+#   image/bmp: {suffixes: [bmp]}
+#   image/gif: {suffixes: [gif]}
+#   image/heic: {suffixes: [heic]}
+#   image/heif: {suffixes: [heif]}
+#   image/jpeg: {suffixes: [jpg, jpeg, jpe, jif, jfif]}
+#   image/png: {suffixes: [png]}
+#   image/svg+xml: {suffixes: [svg]}
+#   image/tiff: {suffixes: [tif, tiff]}
+#   image/webp: {suffixes: [webp]}
+#   text/asciidoc: {suffixes: [adoc, asciidoc, ad]}
+#   text/calendar: {suffixes: [ics]}
+#   text/css: {suffixes: [css]}
+#   text/csv: {suffixes: [csv]}
+#   text/html: {suffixes: [html, htm]}
+#   text/javascript: {suffixes: [js, jsm, mjs]}
+#   text/jsx: {suffixes: [jsx]}
+#   text/markdown: {suffixes: [md, mdown, markdown]}
+#   text/org: {suffixes: [org]}
+#   text/pandoc: {suffixes: [pandoc, pdc]}
+#   text/plain: {suffixes: [txt]}
+#   text/rst: {suffixes: [rst]}
+#   text/tsx: {suffixes: [tsx]}
+#   text/typescript: {suffixes: [ts]}
+#   text/x-gotmpl: {suffixes: [gotmpl]}
+#   text/x-sass: {suffixes: [sass]}
+#   text/x-scss: {suffixes: [scss]}
+#   video/3gpp: {suffixes: [3gpp, 3gp]}
+#   video/mp4: {suffixes: [mp4]}
+#   video/mpeg: {suffixes: [mpg, mpeg]}
+#   video/ogg: {suffixes: [ogv]}
+#   video/webm: {suffixes: [webm]}
+#   video/x-msvideo: {suffixes: [avi]}
+
+# 内容文件类型。键引用 mediaTypes，后缀取自相应的媒体类型。每项均为 {}，无子键。
+# 显式配置非空映射会替换默认集合。
+# contentTypes:
+#   text/asciidoc: {}  # AsciiDoc
+#   text/html: {}      # HTML
+#   text/markdown: {}  # Markdown
+#   text/org: {}       # Emacs Org
+#   text/pandoc: {}    # Pandoc
+#   text/rst: {}       # reStructuredText
+
+# 输出格式定义。键为格式名，通过 outputs 等配置选择要生成的格式。
+# outputFormats:
+#   csv:  # 代表性结构，以下为 CSV 的完整默认值
+#     mediaType: text/csv     # 从 mediaTypes 引用 MIME 类型，决定默认扩展名
+#     path: ''                # 输出路径中的额外子目录，用于区分同扩展名的格式
+#     baseName: index         # 文件基本名，不含扩展名
+#     rel: alternate          # 输出格式链接使用的 rel 值
+#     protocol: ''            # 覆盖链接协议，留空沿用 baseURL
+#     isPlainText: true       # 使用 text/template，false 使用 html/template
+#     isHTML: false           # 标记为 HTML 系格式，影响别名重定向等处理
+#     noUgly: false           # 忽略全局 uglyURLs，使用目录式 URL
+#     ugly: false             # 强制使用包含文件扩展名的 URL
+#     notAlternative: false   # 从 .AlternativeOutputFormats 排除
+#     root: false             # 从发布根目录确定输出路径
+#     permalinkable: false    # 让该格式的模板使用该格式自己的页面永久链接
+#     weight: 0               # 排序权重，正值越小越靠前，0 排在正值之后
+#   # 其他内置格式仅列相对于上方 CSV 值的差异，未列出的字段与 CSV 相同。
+#   '404': {mediaType: text/html, baseName: '', rel: '', isPlainText: false, isHTML: true, ugly: true, notAlternative: true, permalinkable: true}
+#   alias: {mediaType: text/html, baseName: '', rel: '', isPlainText: false, isHTML: true, ugly: true}
+#   amp: {mediaType: text/html, path: amp, rel: amphtml, isPlainText: false, isHTML: true, permalinkable: true}
+#   calendar: {mediaType: text/calendar, protocol: 'webcal://'}
+#   css: {mediaType: text/css, baseName: styles, rel: stylesheet, notAlternative: true}
+#   gotmpl: {mediaType: text/x-gotmpl, baseName: '', rel: '', notAlternative: true}
+#   html: {mediaType: text/html, rel: canonical, isPlainText: false, isHTML: true, permalinkable: true, weight: 10}
+#   json: {mediaType: application/json}
+#   markdown: {mediaType: text/markdown}
+#   robots: {mediaType: text/plain, baseName: robots, root: true}
+#   rss: {mediaType: application/rss+xml, isPlainText: false, noUgly: true}
+#   sitemap: {mediaType: application/xml, baseName: sitemap, rel: sitemap, isPlainText: false, ugly: true}
+#   sitemapindex: {mediaType: application/xml, baseName: sitemap, rel: sitemap, isPlainText: false, ugly: true, root: true}
+#   webappmanifest: {mediaType: application/manifest+json, baseName: manifest, rel: manifest, notAlternative: true}
+
+# 输出体积压缩与各格式的压缩器选项
+# minify:
+#   minifyOutput: false  # 自动压缩发布输出，可用 hugo --minify 开启
+#   disableHTML: false   # 禁用 HTML 压缩器
+#   disableCSS: false    # 禁用 CSS 压缩器
+#   disableJS: false     # 禁用 JavaScript 压缩器
+#   disableJSON: false   # 禁用 JSON 压缩器
+#   disableSVG: false    # 禁用 SVG 压缩器
+#   disableXML: false    # 禁用 XML 压缩器
+#   tdewolff:
+#     html:
+#       keepComments: false            # 保留普通 HTML 注释
+#       keepConditionalComments: false # 保留条件注释的旧字段，请用 keepSpecialComments
+#       keepSpecialComments: true      # 保留条件注释、SSI 等特殊注释
+#       keepDefaultAttrVals: true      # 保留取默认值的属性
+#       keepDocumentTags: true         # 保留 html、head、body 等文档标签
+#       keepEndTags: true              # 保留可省略的结束标签
+#       keepQuotes: false              # 保留可省略的属性值引号
+#       keepWhitespace: false          # 保留通常会被移除的标签间空白
+#       templateDelims: ['', '']       # HTML 中模板片段的开始、结束定界符，空值表示未设置
+#     css:
+#       precision: 0  # CSS 数值的有效位数，0 表示不按位数截断
+#       inline: false # 始终按 style 属性中的声明列表处理
+#       version: 0    # 供压缩器采用的 CSS 语法版本，0 使用最新规则
+#       decimals: 0   # 旧版数值精度字段，由 precision 取代
+#       keepCSS2: false  # 旧版 CSS 2 兼容开关，由 version 取代
+#     js:
+#       precision: 0        # JavaScript 数值的有效位数，0 表示不按位数截断
+#       keepVarNames: false # 禁止缩短变量名
+#       version: 2022       # 压缩器采用的 ECMAScript 版本年份
+#     json:
+#       precision: 0       # JSON 数值的有效位数，0 表示不按位数截断
+#       keepNumbers: false # 保留数值的原始写法
+#     svg:
+#       keepComments: false     # 保留 SVG 注释
+#       precision: 0           # SVG 数值的有效位数，0 表示不按位数截断
+#       keepNamespaces: ['', 'x-bind']  # 额外保留的命名空间前缀，'' 表示无前缀
+#       decimals: 0            # 旧版数值精度字段，由 precision 取代
+#     xml:
+#       keepWhitespace: false  # 保留通常会被移除的 XML 空白
+
+# 写作、日期与内容继承
+# buildDrafts: false             # 发布 draft 为 true 的内容。默认 false，预览草稿可用 -D。
+# buildFuture: false             # 发布尚未到 publishDate 的内容。默认 false。
+# buildExpired: false            # 发布已到 expiryDate 的内容。默认 false。
+# enableEmoji: false             # 解析正文里的 Emoji 短代码。默认 false。
+# enableGitInfo: false           # 提供页面 Git 信息，供 .GitInfo 和 lastmod 使用。默认 false。
+# newContentEditor: ''           # 新建内容后打开的编辑器。默认空。
+# summaryLength: 70              # 自动摘要的目标字数。默认 70，实际切分受语言影响。
+# pluralizeListTitles: true      # 英文列表的自动标题用复数。默认 true。
+# capitalizeListTitles: true     # 生成列表标题时调整大小写。默认 true。
+# titleCaseStyle: AP             # title 函数及自动标题的大写风格。默认 AP。
+# frontmatter:                   # 日期字段的读取优先级。各列表从左往右取第一个可用值，下面是默认顺序。
+#   date: [date, publishDate, pubdate, published, lastmod, modified]      # 页面日期。
+#   publishDate: [publishDate, pubdate, published, date]                  # 开始发布时间。
+#   lastmod: [':git', lastmod, modified, date, publishDate, pubdate, published]  # 最后修改时间，:git 需启用 enableGitInfo。
+#   expiryDate: [expiryDate, unpublishdate]                               # 停止发布时间。
+# cascade: []                    # 给匹配页面提供 front matter 默认值。默认没有规则。
+#   每项的 target 可按 path、kind、environment 或 sites.matrix 过滤，省略时匹配全部。
+#   params 提供自定义页面参数，其他页面字段可直接写在该项下，默认均无覆盖。
+
+# 路径、版本与角色
+# permalinks: []                 # 按顺序匹配 target 并用 pattern 生成链接，默认沿用内容路径。
+# uglyURLs: false                # 将 /文章/ 形式改为 /文章.html，也可按栏目设置。默认关闭。
+# disablePathToLower: false      # 保留路径大小写。默认 false，路径转小写。
+# removePathAccents: false       # 移除路径字符的组合音标。默认 false。
+# canonifyURLs: false            # 用 baseURL 将根相对链接改为绝对链接。默认 false。
+# relativeURLs: false            # 将根相对链接转换成相对当前页面的路径。默认 false。
+# disableAliases: false          # 跳过别名重定向页。默认 false。
+# refLinksErrorLevel: ERROR      # ref / relref 找不到目标时的日志级别。默认 ERROR。
+# refLinksNotFoundURL: ''        # ref / relref 找不到目标时返回的 URL。默认空。
+# versions: {v1.0.0: {weight: 0}}  # 定义内容版本，权重决定顺序。默认仅 v1.0.0，weight 为 0。
+# defaultContentVersion: ''      # 选择默认版本。默认空，单版本站点使用内置 v1.0.0。
+# defaultContentVersionInSubdir: false  # 把默认版本放入子目录。默认 false。
+# roles: {guest: {weight: 0}}     # 定义内容角色，权重决定顺序。默认仅 guest，weight 为 0。
+# defaultContentRole: guest      # 默认内容角色。默认 guest。
+# defaultContentRoleInSubdir: false  # 把默认角色放入子目录。默认 false。
+# disableDefaultSiteRedirect: false  # 默认站点位于子目录时，停用根路径跳转。默认 false。
+# disableDefaultLanguageRedirect 是上述设置的兼容别名，默认 false。
+
+# 构建范围、路径与诊断
+# environment: production        # 当前构建环境。hugo 默认 production，hugo server 默认 development。
+# timeout: 60s                   # 生成页面内容的超时时间。默认 60s。
+# disableKinds: []               # 从构建中排除指定页面种类。默认无。
+# segments: {}                   # 命名的局部构建规则，默认无。每组 includes / excludes 均默认空。
+#   匹配项的 kind、path、output、sites.matrix 分别按页面种类、内容路径、格式和站点维度过滤。
+# renderSegments: []             # 本次构建选用的分段名。默认全部内容。
+# disableHugoGeneratorInject: false  # 跳过首页 Hugo generator 元标签。默认 false。
+# disableLiveReload: false       # 停用本地预览的自动刷新。默认 false。
+# publishDir: public             # 生成站点的目录。默认 public，可用 --destination 覆盖。
+# resourceDir: resources         # Hugo 生成的资源和缓存目录。默认 resources。
+# themesDir: themes              # 本地主题的根目录。默认 themes。
+# cacheDir: ''                   # 文件缓存根目录。默认由平台、环境和 Hugo 决定。
+# workingDir: ''                 # 工程根目录。默认当前工程路径，可通过 --source 选择。
+# noBuildLock: false             # 跳过工程的构建锁。默认 false。
+# noTimes: false                 # 复制静态文件时跳过修改时间同步。默认 false。
+# noChmod: false                 # 复制静态文件时跳过权限位同步。默认 false。
+# ignoreCache: false             # 构建时忽略已有缓存。默认 false。
+# ignoreVendorPaths: ''          # 忽略 _vendor 中匹配 glob 的模块路径。默认空。
+# ignoreLogs: []                 # 屏蔽指定日志 ID。默认无。
+# panicOnWarning: false          # 遇到警告时中断并输出调用信息。默认 false。
+# printI18nWarnings: false       # 输出缺少翻译的警告。默认 false。
+# enableMissingTranslationPlaceholders: false  # 用可检索的占位符标明缺失的翻译。默认 false。
+# printPathWarnings: false       # 警告重复的输出路径。默认 false。
+# printUnusedTemplates: false    # 列出构建期间未使用的模板。默认 false。
+# templateMetrics: false         # 输出模板执行耗时和调用次数。默认 false。
+# templateMetricsHints: false    # 在模板指标中提示缓存机会。默认 false。
+
+# 兼容旧工程的配置。新项目通常通过 module.mounts 指定源目录。
+# contentDir: content            # 文章内容源目录。默认 content。
+# archetypeDir: archetypes       # 新建内容的原型目录。默认 archetypes。
+# layoutDir: layouts             # 模板源目录。默认 layouts。
+# assetDir: assets               # 交给 Hugo Pipes 的资源目录。默认 assets。
+# staticDir: [static]            # 直接复制的静态目录。默认 [static]。
+# dataDir: data                  # 模板读取的数据目录。默认 data。
+# i18nDir: i18n                  # 翻译文件目录。默认 i18n。
+# staticDir0 至 staticDir10       # 旧版的额外静态目录，各项默认空。
+# ignoreFiles: []                # 排除匹配正则的源文件。默认无，推荐在挂载点过滤。
+# author: {}                     # 旧版站点作者表，默认空。本站主题的署名见 params.author。
+# social: {}                     # 旧版社交账号映射，默认空。主题链接见 params.socialIcons。
+
+# 文件缓存共用字段 dir 和 maxAge。dir 是存储目录，:resourceDir、:cacheDir、:project 分别取对应配置目录或项目目录名。
+# maxAge 是有效期，-1 表示永不过期，0 表示禁用。以下按缓存类型列出默认值。
 caches:
-  images:
-    dir: ':cacheDir/images'
+  images: # 缓存 Hugo 处理后的图片。
+    dir: ':cacheDir/images' # 图片缓存位置，默认 ':resourceDir/_gen'。
+    # maxAge: -1           # 图片缓存有效期，默认永不过期。
+  # assets: {dir: ':resourceDir/_gen', maxAge: -1} # 处理后的资源，如经转换的 CSS
+  # getresource: {dir: ':cacheDir/:project', maxAge: -1} # 获取的远程资源
+  # misc: {dir: ':cacheDir/:project', maxAge: -1} # 其他缓存，如转换函数的结果
+  # modulegitinfo: {dir: ':cacheDir/modules', maxAge: '24h'} # 模块 Git 信息
+  # modulequeries: {dir: ':cacheDir/modules', maxAge: '24h'} # 模块版本查询结果
+  # modules: {dir: ':cacheDir/modules', maxAge: -1} # 下载的 Hugo 模块
+
+# 构建、模块与服务。注释中的值为 Hugo 0.171.1 默认值，条目模板用于说明字段。
+
+# build: # 构建流程与资源处理
+#   useResourceCacheWhen: 'fallback' # 缺少外部处理程序时回退至资源文件缓存，也可选 never 或 always
+#   buildStats: # hugo_stats.json 统计项
+#     enable: false # 是否生成统计文件
+#     disableTags: false # 是否排除 HTML 标签名
+#     disableClasses: false # 是否排除 CSS 类名
+#     disableIDs: false # 是否排除 HTML ID
+#   noJSConfigInAssets: false # 是否禁止在 assets 中生成供编辑器使用的 jsconfig.json
+#   cacheBusters: # 监视模式下触发资源缓存失效的规则
+#     - source: '(postcss|tailwind)\.config\.(js|mjs|cjs)' # 匹配变更文件路径的正则
+#       target: '(css|styles|scss|sass)' # 匹配需失效的缓存键的正则，可引用 source 捕获组
+#   cleanDestinationDir: # 发布目录清理规则
+#     enable: false # 是否清理静态源中不存在的发布文件
+#     keepFiles: ['{**/,}.{git,gitignore,gitattributes}'] # 保留的文件 glob，相对发布目录
+#     keepDirs: ['{**/,}.*'] # 保留的目录 glob，连同目录内容一起保留
+
+# module: # Hugo 模块、主题依赖与文件挂载
+#   mounts: # 空站点自动挂载下列七个同名目录，简写条目沿用首项的其余字段默认值
+#     - source: 'content' # 模块中的源文件或目录路径
+#       target: 'content' # Hugo 虚拟文件系统中的目标路径
+#       sites: # 按语言、版本和角色限定挂载所属站点
+#         matrix: # 直接使用该内容的站点组合
+#           languages: null # 语言 glob 列表，默认未指定
+#           versions: null # 版本 glob 列表，默认未指定
+#           roles: null # 角色 glob 列表，默认未指定
+#         complements: {languages: null, versions: null, roles: null} # 以该内容填补缺项的站点组合，三个维度默认均未指定
+#       files: null # 包含或排除文件的 glob 列表，以 '! ' 开头表示排除
+#       disableWatch: false # 是否在监视模式下跳过该挂载
+#     - {source: 'data', target: 'data'}
+#     - {source: 'layouts', target: 'layouts'}
+#     - {source: 'i18n', target: 'i18n'}
+#     - {source: 'archetypes', target: 'archetypes'}
+#     - {source: 'assets', target: 'assets'}
+#     - {source: 'static', target: 'static'}
+#   imports: null # 模块导入列表，空站点未配置
+##   imports 条目模板
+##     - path: '' # 模块或本地主题路径，添加条目时填写
+##       version: '' # 版本查询，留空由 Go Modules 解析
+##       ignoreConfig: false # 是否忽略导入模块的配置，仍可跟随其导入
+##       ignoreImports: false # 是否跳过导入模块的依赖
+##       noMounts: false # 是否跳过导入模块的文件挂载
+##       noVendor: false # 是否跳过将此依赖复制到 _vendor，仅主项目可设
+##       disable: false # 是否停用此导入
+##       mounts: null # 自定义挂载，条目字段同 module.mounts
+##       usePackageJSON: 'auto' # npm 清单读取策略，auto 在模块根目录有 Hugo 配置或 package.hugo.json 时读取
+##   挂载兼容字段 lang、includeFiles、excludeFiles 默认未设，分别由 sites.matrix.languages 和 files 取代。
+#   params: null # 模块自定义元数据
+#   hugoVersion: # 模块对 Hugo 版本的要求
+#     min: '' # 最低版本，空值表示不限
+#     max: '' # 最高版本，空值表示不限
+#     extended: false # 旧版 Extended 要求，0.170.0 起无效
+#   noVendor: '' # 跳过复制到 _vendor 的模块路径 glob
+#   vendorClosest: false # 是否选离引用方最近的 vendored 模块，默认取第一个
+#   replacements: null # 模块路径到本地目录的替换列表，条目形式为 oldpath -> newpath
+#   proxy: 'direct' # 模块下载代理 GOPROXY，默认直连
+#   noProxy: 'none' # 绕过代理的模块路径 glob，传给 GONOPROXY
+#   private: '*.*' # 视为私有的模块路径 glob，传给 GOPRIVATE
+#   auth: '' # 模块下载认证命令，非空时传给 GOAUTH
+#   workspace: 'off' # Go 工作区文件路径，默认关闭
+
+# httpCache: # 远程资源的 HTTP 缓存与变更轮询
+#   respectCacheControlNoStoreInRequest: true # 是否遵循请求中的 Cache-Control no-store，禁止写入磁盘缓存
+#   respectCacheControlNoStoreInResponse: false # 是否遵循响应中的 Cache-Control no-store，禁止写入磁盘缓存
+#   cache: # RFC 9111 缓存策略，默认所有 URL 直接走文件缓存
+#     for: # URL glob 选择器
+#       includes: null # 纳入策略的 URL glob 列表
+#       excludes: ['**'] # 排除出策略的 URL glob 列表
+#   polls: # 监视模式下检测远程资源变更的规则
+#     - for: {includes: ['**'], excludes: null} # 同一 URL 选择器结构，默认匹配所有 URL
+#       low: '0s' # 刚检测到变更时的最短轮询间隔
+#       high: '0s' # 资源稳定时的最长轮询间隔
+#       disable: true # 是否禁用该规则的轮询
+
+# deployment: # hugo deploy 的对象存储部署参数。本站 CI 使用 SSH 和 rsync。
+#   targets: null # 部署目标列表
+##   targets 条目模板
+##     - name: '' # 供 target 或 --target 选择的名称
+##       URL: '' # 云存储桶 URL，添加目标时填写
+##       cloudFrontDistributionID: '' # 部署后要失效的 CloudFront 分配 ID
+##       googleCloudCDNOrigin: '' # 部署后要失效的 Google Cloud CDN 源站，格式为 project/origin
+##       include: '' # 纳入部署的文件路径 glob，空值表示不限制
+##       exclude: '' # 排除出部署的文件路径 glob，空值表示不排除
+##       stripIndexHTML: false # 是否将子目录 index.html 映射为不带文件名的远端键，保留根 index.html
+#   matchers: null # 按路径设置上传属性的规则列表，使用首条匹配规则
+##   matchers 条目模板
+##     - pattern: '' # 匹配斜杠分隔的文件路径的正则
+##       cacheControl: '' # 上传对象的 Cache-Control
+##       contentEncoding: '' # 上传对象的 Content-Encoding
+##       contentType: '' # 上传对象的 MIME 类型
+##       gzip: false # 是否压缩后上传并将 Content-Encoding 设为 gzip
+##       force: false # 是否强制重新上传匹配的文件
+#   order: null # 控制上传先后顺序的正则列表
+#   target: '' # 要部署的目标名称，空值选第一项
+#   confirm: false # 是否在部署前请求确认
+#   dryRun: false # 是否仅预演部署
+#   force: false # 是否重新上传全部文件
+#   invalidateCDN: true # 是否让目标配置的 CDN 缓存失效
+#   maxDeletes: 256 # 单次允许删除的远端文件数上限，超出则跳过删除，-1 表示不限
+#   workers: 10 # 并发上传的工作数
+
+# privacy: # 内置第三方模板和短代码的隐私选项，各服务的 disable 控制是否禁用该服务
+#   disqus: {disable: false} # Disqus 评论
+#   googleAnalytics: # Google Analytics 分析
+#     disable: false
+#     respectDoNotTrack: true # 是否遵循访问者的 Do Not Track 设置
+#   instagram: # Instagram 帖子嵌入
+#     disable: false
+#     simple: false # 是否省略第三方脚本并显示静态卡片
+#   vimeo: # Vimeo 视频嵌入
+#     disable: false
+#     enableDNT: false # 是否要求播放器停用跟踪
+#     simple: false # 是否使用简化视频预览
+#   youtube: # YouTube 视频嵌入
+#     disable: false
+#     privacyEnhanced: false # 是否使用 YouTube 增强隐私模式
+#   x: # X 帖子嵌入
+#     disable: false
+#     enableDNT: false # 是否要求 X 不将嵌入用于个性化
+#     simple: false # 是否使用无第三方脚本的静态嵌入
+
+# security: # 构建期安全策略。保留注释可继续采用随 Hugo 版本更新的默认规则。
+#   exec: # 外部进程权限
+#     allow: ['^(dart-)?sass$', '^go$', '^git$', '^node$', '^postcss$'] # 允许执行的程序名正则
+#     osEnv: # 允许传给外部进程的环境变量名正则
+#       - '(?i)^((HTTPS?|NO)_PROXY|PATH(EXT)?|APPDATA|TE?MP|TERM|GO\w+|(XDG_CONFIG_)?HOME|USERPROFILE|SSH_AUTH_SOCK|DISPLAY|LANG|SYSTEMDRIVE|PROGRAMDATA)$'
+#   funcs: # 模板函数权限
+#     getenv: ['^HUGO_', '^CI$'] # os.Getenv 允许读取的环境变量名正则
+#   http: # 远程 HTTP 请求权限
+#     urls: # URL 正则规则，以 '! ' 开头的规则拒绝匹配项
+#       - '(?i)^https?://[a-z0-9]'
+#       - '! (?i)^https?://\d+\.'
+#       - '! (?i)localhost'
+#       - '! (?i)^https?://[^/?#]*@'
+#     proxyFromEnvironment: false # 是否使用 HTTP_PROXY、HTTPS_PROXY 和 NO_PROXY 环境变量
+#     methods: ['(?i)GET|POST'] # 允许的 HTTP 方法正则
+#     mediaTypes: null # 可直接信任响应 Content-Type 的 MIME 类型正则，默认按内容判定
+#   node: # Node.js 安全策略
+#     permissions: # Node.js 权限模型
+#       disable: false # 是否关闭权限模型
+#       allowRead: ['.'] # 允许读取的路径，默认当前工作目录
+#       allowWrite: [] # 允许写入的路径，默认无
+#       allowAddons: ['tailwindcss'] # 允许加载原生扩展的工具
+#       allowWorker: ['tailwindcss'] # 允许创建工作线程的工具
+#       allowChildProcess: ['tailwindcss'] # 允许启动子进程的工具
+#   allowContent: ['! ^text/html$', '! ^text/org$'] # content 页面 MIME 类型规则，默认拒绝 HTML 和 Org
+#   enableInlineShortcodes: false # 是否允许内联短代码定义
+
+# services: # 内置服务集成与 RSS
+#   disqus: # Disqus 评论模板
+#     shortname: '' # Disqus 站点短名，默认未配置
+#   googleAnalytics: # Google Analytics 模板
+#     id: '' # 跟踪 ID，默认未配置
+#   x: # X 简化嵌入的样式
+#     disableInlineCSS: false # 是否省略 Hugo 提供的内联 CSS
+#   rss: # RSS 输出
+#     limit: -1 # 每份订阅源的页面数上限，-1 表示不限
+
+# related: # 相关文章匹配
+#   threshold: 80 # 归一化匹配分数的最低值，范围 0–100
+#   includeNewer: false # 是否纳入比当前页面更晚发布的页面
+#   toLower: false # 是否让全部索引及其查询转为小写
+#   indices: # 默认索引依次为 keywords、date、tags，简写条目只覆盖名称和权重
+#     - name: 'keywords' # 页面字段或前置元数据参数名
+#       weight: 100 # 多索引匹配权重，越高影响越大
+#       type: 'basic' # 索引类型，basic 为常规索引，fragments 为标题片段索引
+#       applyFilter: false # 是否对匹配结果应用类型专用过滤，目前仅用于 fragments
+#       pattern: '' # 日期值的 Go 时间格式，默认未指定
+#       cardinalityThreshold: 0 # 排除高频词的文档覆盖率百分比，0 表示不筛除
+#       toLower: false # 是否把该索引的值和查询转为小写
+#       tokenize: false # 是否将多词值拆成独立词项
+#       minTokenLength: 0 # 分词后的最短词长，按 Unicode 码点计，0 表示不限制
+#     - {name: 'date', weight: 10}
+#     - {name: 'tags', weight: 80}
+
+# server: # hugo server 的响应头与 URL 规则
+#   headers: null # 自定义响应头规则列表
+##   headers 条目模板
+##     - for: '' # 请求路径 glob，添加规则时填写
+##       values: null # 响应头名到值的映射
+#   redirects: # 请求重定向或重写，默认回退到站点的 404 页面
+#     - from: '/**' # 匹配请求路径的 glob，from 或 fromRe 至少设一项
+#       fromRe: '' # 匹配请求路径的正则，可在 to 中引用捕获组
+#       to: '/404.html' # 目标 URL 或站点路径
+#       fromHeaders: null # 请求头名到值 glob 的匹配条件，空值表示不限制
+#       status: 404 # HTTP 状态码，200 表示重写
+#       force: false # 是否在原路径存在时仍应用规则
