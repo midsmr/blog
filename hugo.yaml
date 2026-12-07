@@ -8,11 +8,11 @@
 baseURL: https://sweetyou.cn     # 正式站点根地址，用于生成绝对链接。默认 https://example.org/。
 title: Jackey's Blog             # 站点名称，用于标题栏、首页、订阅和页脚。默认空字符串。
 theme: PaperMod                  # 加载的主题，默认无。
-defaultContentLanguage: zh-cn    # 无语言后缀的内容归属哪种语言。默认 en。
+defaultContentLanguage: zh       # 无语言后缀的内容使用 PaperMod 的简体中文词典（zh）。默认 en。
 hasCJKLanguage: true             # 按中日韩文本规则统计字数、生成摘要。默认 false。
 timeZone: Asia/Shanghai          # 解析未携带时区的日期。默认空字符串（UTC）。
 languages:                       # 以语言标识为键。默认仅包含 defaultContentLanguage。
-  zh-cn:                         # 本站语言。键与 defaultContentLanguage 对应。
+  zh:                            # 本站语言。键与 defaultContentLanguage 对应。
     label: 简体中文              # 语言选择器中的名称。默认空字符串。
     locale: zh-CN                # 日期、数字本地化及语言元数据。默认继承全站 locale，再回退到语言标识。
     # title: ''                  # 覆盖此语言的站点标题。默认沿用全站 title。
