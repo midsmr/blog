@@ -1,0 +1,7 @@
+.footer-filings a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    vertical-align: top;
+    white-space: nowrap;
+}

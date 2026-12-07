@@ -28,6 +28,7 @@ params:
   author: jackey
   defaultTheme: auto
   disableThemeToggle: false
+  hideFooter: true # 页脚由 extend_footer.html 渲染
   mainSections: [posts]
   ShowReadingTime: true
   ShowWordCount: true
