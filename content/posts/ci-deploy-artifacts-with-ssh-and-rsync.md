@@ -1,6 +1,6 @@
 ---
 date: '2026-12-07T23:43:13+08:00'
-draft: true
+draft: false
 title: "在 CI 中用 SSH 和 rsync 发布构建产物"
 summary: "以一个 Go 命令行工具为例，在 Linux 服务器上安装 rsync、创建 deploy 账号，让 CI 上传已构建的文件并核对校验和。"
 tags: [CI/CD, Linux, rsync, SSH, GitHub Actions]
