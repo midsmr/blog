@@ -1,123 +1,131 @@
 ---
 date: '2026-12-07T23:43:13+08:00'
 draft: true
-title: "用 rsync 发布静态博客：安装工具，创建专用 SSH 部署账号"
-summary: "从一台可以 SSH 登录的 Linux 服务器开始，创建 deploy 账号，配置站点目录和部署公钥，再用一次 rsync 试传验证权限。"
-tags: [Linux, rsync, SSH, GitHub Actions]
+title: "在 CI 中用 SSH 和 rsync 发布构建产物"
+summary: "以一个 Go 命令行工具为例，在 Linux 服务器上安装 rsync、创建 deploy 账号，让 CI 上传已构建的文件并核对校验和。"
+tags: [CI/CD, Linux, rsync, SSH, GitHub Actions]
 categories: [运维]
 ---
 
-这个博客由 Hugo 生成。构建结束后，发布只需要把一批静态文件写进 Web 服务的站点目录。为此，我给博客单独准备一个 `deploy` 账号：它可以更新 `/var/www/blog`，而安装软件、管理服务仍用原来的管理员账号。以后更换部署密钥，也只需更新这个账号。
+假设团队有一个命令行工具 `reportctl`，需要让服务器上的定时任务调用。每次合并到 `main`，CI 都会运行测试并编译出新版本。发布这一步只需把构建好的 `dist/reportctl` 放到服务器的 `/srv/reportctl/reportctl`，确认文件完整且可执行。服务器上只需要 SSH 和 rsync，Go 工具链留在 CI runner 上。
 
-下面假设管理员已经能通过 SSH 登录服务器，`deploy` 是准备新建的账号，`/var/www/blog` 是新的站点目录。示例中的 `blog.example.com` 请换成实际的 **SSH 主机名**。
+前端的 `dist/`、文档站点的 `public/`、供下载的压缩包也可以这样交付。以下示例假设管理员已经能登录服务器 `release.example.com`，SSH 使用 22 端口，runner 能访问该端口。
 
-## 在服务器上安装 rsync
+## 在服务器上安装 rsync，创建部署账号
 
-用管理员账号登录后，按服务器的发行版选择一组命令。Debian 和 Ubuntu 使用 `apt`：
+rsync 通过 SSH 在远端启动另一个 rsync 进程。发送端和接收端都需要安装 rsync，传输会复用现有的 SSH 端口。
+
+用管理员账号在 **Debian 或 Ubuntu 服务器**上执行以下命令。`--disabled-password` 会跳过设置登录密码，稍后用公钥登录。
 
 ```sh
 sudo apt update
 sudo apt install rsync
-```
-
-Fedora、Rocky Linux、AlmaLinux 和较新的 RHEL 使用 `dnf`：
-
-```sh
-sudo dnf install rsync
-```
-
-在服务器和发起上传的电脑上各执行一次 `rsync --version`，确认两端都有 rsync 3.x。传输时，本地 rsync 会通过现有的 SSH 连接启动服务器上的 rsync，因此只需使用已有的 SSH 端口。
-
-## 创建 deploy 账号，分配站点目录
-
-在 Debian 或 Ubuntu 上创建账号并为它生成家目录。`--disabled-password` 会跳过设置登录密码，稍后通过公钥登录。
-
-```sh
 sudo adduser --disabled-password --gecos '' deploy
 ```
 
-使用 RHEL 系发行版时，改用下面这条命令创建账号、家目录和同名用户组，保留新账号默认锁定的密码。
+在 **RHEL、Rocky Linux、AlmaLinux 或 Fedora 服务器**上，使用对应的命令创建账号、家目录和同名用户组。
 
 ```sh
+sudo dnf install rsync
 sudo useradd --create-home --user-group --shell /bin/bash deploy
 ```
 
-这里保留可执行命令的 shell，因为部署时 SSH 需要运行远端的 `rsync`。下面的命令只把新站点目录交给 `deploy`。`0755` 让属主能够写入，Web 服务能够进入目录并读取公开的静态文件。
+给新项目准备一个独立的接收目录。示例中的工具供普通系统账号调用，所以目录使用 `0755`，`deploy` 可写，定时任务的账号可进入目录并执行工具。
 
 ```sh
-sudo install -d -o deploy -g deploy -m 0755 /var/www/blog
-id deploy
+sudo install -d -o deploy -g deploy -m 0755 /srv/reportctl
+rsync --version
+sudo -u deploy test -w /srv/reportctl && printf '%s\n' '发布目录可写'
 sudo -l -U deploy
-sudo -u deploy test -w /var/www/blog && printf '%s\n' '站点目录可写'
 ```
 
-检查 `id` 和 `sudo -l` 的输出，确认 `deploy` 只有预期的用户组和普通账号权限。然后把 Web 服务的文档根目录指向 `/var/www/blog`。如果是在已有站点上操作，先检查该目录的属主和权限，保留现有服务依赖的设置。
+检查最后一条命令的输出，确认 `deploy` 没有 sudo 权限。它需要一个可执行命令的登录 shell，SSH 才能启动远端 rsync。对于已有的应用目录，先核对属主以及使用它的服务账号，再选择权限。
 
-## 在本地生成密钥，把公钥交给服务器
+## 给 CI 一把专用密钥，核验服务器身份
 
-在**自己的电脑**上为博客生成专用密钥，选择一个尚未使用的文件名。本文配套的 GitHub Actions 工作流使用无交互 SSH，生成这把自动化密钥时，在口令提示处直接按回车。
+在**管理员自己的电脑**上生成这一个项目专用的部署密钥。选取尚未使用的文件名。下文的 CI 示例采用无交互登录，生成这把密钥时在口令提示处直接按回车。
 
 ```sh
-ssh-keygen -t ed25519 -f ~/.ssh/blog-deploy -C 'github-actions-blog'
-cat ~/.ssh/blog-deploy.pub
+ssh-keygen -t ed25519 -f ~/.ssh/reportctl-deploy -C 'ci-reportctl'
+cat ~/.ssh/reportctl-deploy.pub
 ```
 
-复制第二条命令输出的整行**公钥**。切回**服务器的管理员会话**，为 `deploy` 准备 SSH 目录和密钥文件。这里用 `touch`，重复执行也会保留已有的密钥条目。
+复制输出的公钥。回到**服务器的管理员会话**，创建密钥文件并用编辑器打开。`touch` 会保留已有条目。
 
 ```sh
 sudo install -d -o deploy -g deploy -m 0700 /home/deploy/.ssh
 sudo -u deploy touch /home/deploy/.ssh/authorized_keys
 sudo chmod 0600 /home/deploy/.ssh/authorized_keys
-sudo -u deploy nano /home/deploy/.ssh/authorized_keys
+sudo -u deploy vi /home/deploy/.ssh/authorized_keys
 ```
 
-在文件末尾另起一行，输入 `restrict`、一个空格，再粘贴刚复制的完整公钥。下面展示的是格式，`AAAAC3…` 代表你自己的完整密钥数据。服务器上也可用 `vi` 等其他编辑器。
+在文件末尾新增一行，写入 `restrict`、一个空格和刚复制的完整公钥。实际使用时，下面的 `AAAAC3…` 应是 `.pub` 文件里的完整密钥数据。
 
 ```text
-restrict ssh-ed25519 AAAAC3… github-actions-blog
+restrict ssh-ed25519 AAAAC3… ci-reportctl
 ```
 
-`restrict` 会禁用终端分配以及端口、代理和 X11 转发，仍允许执行部署所需的远端命令。这把密钥能以 `deploy` 的身份运行程序，其文件访问范围取决于该账号的系统权限。启用 SELinux 的服务器还可以运行 `sudo restorecon -RFv /home/deploy/.ssh`，给密钥文件恢复 SSH 服务所需的安全上下文。
+`restrict` 会关闭终端分配和 SSH 转发，仍允许 rsync 执行远端命令。持有私钥的一方可以用 `deploy` 的身份运行程序，能访问哪些文件取决于该账号的系统权限。
 
-## 从本地验证 SSH 和 rsync
-
-第一次连接要核对服务器身份。先从可信的服务器控制台读取 **SSH 主机公钥**的 SHA256 指纹：
+还要让 CI 认出服务器。在**可信的服务器控制台**上运行下面的命令，将 `release.example.com` 换成 CI 实际连接的主机名。输出是一条可以直接存入 `known_hosts` 的记录。
 
 ```sh
-sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+awk '{print "release.example.com", $1, $2}' /etc/ssh/ssh_host_ed25519_key.pub
 ```
 
-在本地执行以下命令。`-p 22` 要换成实际端口。首次使用这个专用 `known_hosts` 文件时，SSH 会显示服务器指纹；与控制台输出逐字一致后，输入 `yes` 保存。成功时应看到 `deploy` 和 `站点目录可写`。
+在 GitHub 仓库的 **Settings → Environments** 中创建 `production`，将部署分支限制为 `main`。添加两个环境 Secret，`DEPLOY_SSH_KEY` 保存本地 `~/.ssh/reportctl-deploy` 的完整私钥并保留换行，`DEPLOY_KNOWN_HOSTS` 保存控制台输出的主机公钥记录。若使用其他端口，例如 `2222`，记录开头写成 `[release.example.com]:2222`，连接时也要为 `ssh` 指定 `-p 2222`。
 
-```sh
-ssh -p 22 -i ~/.ssh/blog-deploy \
-  -o IdentitiesOnly=yes -o HostKeyAlgorithms=ssh-ed25519 \
-  -o UserKnownHostsFile=~/.ssh/blog-known-hosts -o StrictHostKeyChecking=ask \
-  deploy@blog.example.com \
-  'id -un && cd /var/www/blog && test -w . && printf "%s\n" "站点目录可写"'
+## 在流水线里构建、上传和验收
+
+下面以 GitHub Actions 为例，将工作流保存为 `.github/workflows/release.yml`。示例项目用 `go.mod` 声明 Go 版本，命令入口位于 `./cmd/reportctl`，可以关闭 cgo 编译，目标机器为 Linux x86-64。测试和编译都成功后，发布步骤才会读取 `dist/`。在 GitLab CI 或 Jenkins 中也可以复用这段上传命令，只需用对应的凭据管理功能向发布步骤提供密钥。
+
+```yaml
+name: Publish reportctl
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    environment: production
+    concurrency: reportctl-production
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      - name: Test and build
+        run: |
+          go test ./...
+          mkdir -p dist
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o dist/reportctl ./cmd/reportctl
+          (cd dist && sha256sum reportctl > SHA256SUMS)
+
+      - name: Publish dist and verify
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          export RSYNC_RSH='ssh -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes'
+          rsync -rt --checksum --executability --itemize-changes \
+            dist/ deploy@release.example.com:/srv/reportctl/
+          ssh -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            deploy@release.example.com 'cd /srv/reportctl && sha256sum -c SHA256SUMS && test -x reportctl'
 ```
 
-回到本地博客仓库，把 Hugo 产物构建到空目录，用 rsync 预演并查看文件清单：
+这个示例使用 GitHub 托管的一次性 runner。首次配置时，可以先给 `rsync` 加上 `--dry-run`，暂时跳过最后的远端验收命令。在空的目标目录上，清单应列出 `reportctl` 和 `SHA256SUMS`。`dist/` 末尾的斜杠表示复制目录里的内容，所以远端路径是 `/srv/reportctl/reportctl`。
 
-```sh
-out=$(mktemp -d)
-hugo --minify --destination "$out"
-rsync -rt --dry-run --itemize-changes \
-  -e 'ssh -p 22 -i ~/.ssh/blog-deploy -o IdentitiesOnly=yes -o BatchMode=yes -o UserKnownHostsFile=~/.ssh/blog-known-hosts -o StrictHostKeyChecking=yes' \
-  "$out/" deploy@blog.example.com:/var/www/blog/
-```
+确认清单后，去掉 `--dry-run` 并启用验收命令。`--executability` 会同步工具的可执行属性。远端输出 `reportctl: OK` 表示文件与本次构建生成的 SHA256 清单一致，最后的 `test -x` 则确认部署账号可以执行它。定时任务下次启动时就能调用这个路径。
 
-`"$out/"` 最后的斜杠表示把目录里的内容放进站点根目录，这样首页会落在 `/var/www/blog/index.html`。对第一次空目录部署，清单中应能看到 `index.html`。确认目标路径和清单后，去掉 `--dry-run` 再运行一次，即可实际写入并访问首页。这个同步命令会保留服务器独有的文件，撤下一篇文章时还需要清理对应的旧页面。
-
-## 把验证过的配置交给 GitHub Actions
-
-在仓库 **Settings → Environments → production** 中，将部署分支限制为 `main`，然后填入刚才实际用过的值。
-
-| 类型 | 名称 | 本文示例 |
-| --- | --- | --- |
-| Variable | `DEPLOY_HOST`、`DEPLOY_USER` | `blog.example.com`、`deploy` |
-| Variable | `DEPLOY_PORT`、`DEPLOY_PATH` | `22`、`/var/www/blog` |
-| Secret | `DEPLOY_SSH_KEY` | 本地 `~/.ssh/blog-deploy` 私钥的完整内容，保留换行 |
-| Secret | `DEPLOY_KNOWN_HOSTS` | 本地 `~/.ssh/blog-known-hosts` 中刚刚核验的主机条目 |
-
-打开 **Actions → Deploy Blog → Run workflow**，选择 `main` 手动发布一次。在浏览器打开首页和 `/index.json` 核对页面与搜索索引。以后推送到 `main` 时，同一个工作流就会用 `deploy` 账号更新站点。
+换成其他项目时，从实际产物选择验收方式。例如，发布压缩包可以核对校验和，发布前端资源可以请求一个带版本号的资源 URL。如果交付的是常驻服务程序，运行中的进程仍使用已加载的版本，服务重启和健康检查需要单独的发布步骤。这条 rsync 命令会保留远端独有文件，多个文件也会依次更新；需要整批切换版本的应用，可以先传到按提交号命名的目录，验收后再切换 `current` 符号链接。
