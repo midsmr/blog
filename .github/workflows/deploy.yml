@@ -1,0 +1,114 @@
+name: Deploy Blog
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 20
+    concurrency:
+      group: blog-production
+      queue: max
+
+    steps:
+      - name: Check out site and theme
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Set up Hugo
+        uses: peaceiris/actions-hugo@v3 # v3
+        with:
+          hugo-version: '0.171.1'
+
+      - name: Build and validate the site
+        id: build
+        shell: bash
+        run: |
+          out=$(mktemp -d "$RUNNER_TEMP/blog-build.XXXXXX")
+          hugo --minify --destination "$out"
+          test -s "$out/index.html"
+          jq -e 'type == "array"' "$out/index.json" > /dev/null
+          printf 'dir=%s\n' "$out" >> "$GITHUB_OUTPUT"
+
+      - name: Check that the commit is still on top of main
+        id: main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$GITHUB_SHA" == "$main_sha" ]]; then
+            printf 'current=true\n' >> "$GITHUB_OUTPUT"
+          else
+            printf 'Deployment skipped because main now points to `%s`.\n' "$main_sha" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload via SSH and rsync
+        if: steps.main.outputs.current == 'true'
+        env:
+          BUILD_DIR: ${{ steps.build.outputs.dir }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        shell: bash
+        run: |
+          : "${DEPLOY_HOST:?Set DEPLOY_HOST in the production environment}"
+          : "${DEPLOY_USER:?Set DEPLOY_USER in the production environment}"
+          : "${DEPLOY_PATH:?Set DEPLOY_PATH in the production environment}"
+          : "${DEPLOY_SSH_KEY:?Set the DEPLOY_SSH_KEY secret}"
+          : "${DEPLOY_KNOWN_HOSTS:?Set the DEPLOY_KNOWN_HOSTS secret}"
+
+          if [[ ! "$DEPLOY_HOST" =~ ^[a-zA-Z0-9:][a-zA-Z0-9.:-]*$ || ! "$DEPLOY_USER" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$ ]]; then
+            printf '%s\n' '::error::Set DEPLOY_HOST to a hostname or IP address and DEPLOY_USER to an SSH username.'
+            exit 1
+          fi
+          if [[ ! "$DEPLOY_PORT" =~ ^[0-9]{1,5}$ ]] || (( 10#$DEPLOY_PORT < 1 || 10#$DEPLOY_PORT > 65535 )); then
+            printf '%s\n' '::error::DEPLOY_PORT must be between 1 and 65535.'
+            exit 1
+          fi
+          if [[ "$DEPLOY_PATH" != /* || "$DEPLOY_PATH" == / || "$DEPLOY_PATH" == *[[:cntrl:]]* ]]; then
+            printf '%s\n' '::error::DEPLOY_PATH must be an absolute path to a site directory.'
+            exit 1
+          fi
+
+          umask 077
+          ssh_dir=$(mktemp -d "$RUNNER_TEMP/blog-ssh.XXXXXX")
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          unset DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS
+
+          # Both the preflight check and rsync use the same SSH configuration.
+          printf '%s\n' \
+            'Host blog-production' \
+            "  HostName $DEPLOY_HOST" \
+            "  User $DEPLOY_USER" \
+            "  Port $((10#$DEPLOY_PORT))" \
+            '  BatchMode yes' \
+            '  IdentitiesOnly yes' \
+            '  ConnectTimeout 15' \
+            '  StrictHostKeyChecking yes' \
+            '  GlobalKnownHostsFile /dev/null' \
+            "  IdentityFile \"$ssh_dir/key\"" \
+            "  UserKnownHostsFile \"$ssh_dir/known_hosts\"" > "$ssh_dir/config"
+
+          remote_path=$(python3 -c 'import os, shlex; print(shlex.quote(os.environ["DEPLOY_PATH"]))')
+          if ! ssh -F "$ssh_dir/config" blog-production "cd -P $remote_path && test \"\$PWD\" != / && test -w ."; then
+            printf '%s\n' '::error::Could not access DEPLOY_PATH as a writable, non-root directory over SSH.'
+            exit 1
+          fi
+          rsync -rt --omit-dir-times --delay-updates --protect-args \
+            -e "ssh -F '$ssh_dir/config'" -- "$BUILD_DIR/" "blog-production:${DEPLOY_PATH%/}/"
