@@ -47,10 +47,10 @@ ls "$out/posts/my-first-post/index.html"  # 换成实际短名；已到发表时
 
    | 类型 | 名称 | 值 |
    | --- | --- | --- |
-   | Variable | `DEPLOY_HOST` | SSH 主机名或 IP 地址 |
-   | Variable | `DEPLOY_USER` | SSH 部署账号 |
-   | Variable | `DEPLOY_PORT` | SSH 端口，留空时使用 `22` |
-   | Variable | `DEPLOY_PATH` | 服务器上已创建的站点绝对路径，例如 `/var/www/blog` |
+   | Secret | `DEPLOY_HOST` | SSH 主机名或 IP 地址 |
+   | Secret | `DEPLOY_USER` | SSH 部署账号 |
+   | Secret | `DEPLOY_PORT` | SSH 端口，留空时使用 `22` |
+   | Secret | `DEPLOY_PATH` | 服务器上已创建的站点绝对路径，例如 `/var/www/blog` |
    | Secret | `DEPLOY_SSH_KEY` | 部署账号的专用 SSH 私钥，须支持无交互登录 |
    | Secret | `DEPLOY_KNOWN_HOSTS` | 从服务器控制台等可信渠道核对过的 `known_hosts` 条目。非默认端口使用 `[主机]:端口` 格式 |
 
